@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Todo.Core
+﻿namespace Todo.Core
 {
-    internal class TodoList
+    public class TodoList
     {
-        private readonly List<TodoItem> _items = new();
+        public readonly List<TodoItem> _items = new();
         public IReadOnlyList<TodoItem> Items => _items.AsReadOnly();
 
         public TodoItem Add(string title)

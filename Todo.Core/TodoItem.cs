@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Todo.Core
+﻿namespace Todo.Core
 {
-    internal class TodoItem
+    public class TodoItem
     {
         public Guid Id { get; } = Guid.NewGuid();
         public string Title { get; private set; }
@@ -18,6 +12,7 @@ namespace Todo.Core
         }
 
         public void MarkDone() => IsDone = true;
+
         public void MarkUndone() => IsDone = false;
 
         public void Rename(string newTitle)
