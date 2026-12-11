@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using System;
+using System.IO;
+using System.Linq;
 using Todo.Core;
 using Xunit;
 
@@ -33,6 +35,40 @@ namespace Todo.Core.Tests
             var found = list.Find("buy").ToList();
             Assert.Single(found);
             Assert.Equal("Buy milk", found[0].Title);
+        }
+
+        [Fact]
+        public void SaveAndLoad_PreservesItemsAndStatus()
+        {
+            var tempFile = Path.Combine(Path.GetTempPath(), $"todos_{Guid.NewGuid()}.json");
+
+            try
+            {
+                var list = new TodoList();
+                var first = list.Add("Buy milk");
+                first.MarkDone();
+                var second = list.Add("Write tests");
+
+                list.Save(tempFile);
+                Assert.True(File.Exists(tempFile));
+
+                var loadedList = new TodoList();
+                loadedList.Load(tempFile);
+
+                Assert.Equal(2, loadedList.Count);
+                Assert.Equal(first.Id, loadedList.Items[0].Id);
+                Assert.Equal("Buy milk", loadedList.Items[0].Title);
+                Assert.True(loadedList.Items[0].IsDone);
+
+                Assert.Equal(second.Id, loadedList.Items[1].Id);
+                Assert.Equal("Write tests", loadedList.Items[1].Title);
+                Assert.False(loadedList.Items[1].IsDone);
+            }
+            finally
+            {
+                if (File.Exists(tempFile))
+                    File.Delete(tempFile);
+            }
         }
     }
 }

@@ -1,8 +1,14 @@
-﻿namespace Todo.Core
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+
+namespace Todo.Core
 {
     public class TodoList
     {
-        public readonly List<TodoItem> _items = new();
+        private readonly List<TodoItem> _items = new();
         public IReadOnlyList<TodoItem> Items => _items.AsReadOnly();
 
         public TodoItem Add(string title)
@@ -19,5 +25,30 @@
                 StringComparison.OrdinalIgnoreCase));
 
         public int Count => _items.Count;
+
+        public void Save(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                throw new ArgumentException("Path required", nameof(path));
+
+            var options = new JsonSerializerOptions { WriteIndented = true };
+            string json = JsonSerializer.Serialize<IReadOnlyList<TodoItem>>(_items, options);
+            File.WriteAllText(path, json);
+        }
+
+        public void Load(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                throw new ArgumentException("Path required", nameof(path));
+
+            if (!File.Exists(path))
+                throw new FileNotFoundException("JSON file not found", path);
+
+            string json = File.ReadAllText(path);
+            var loadedItems = JsonSerializer.Deserialize<List<TodoItem>>(json) ?? new List<TodoItem>();
+
+            _items.Clear();
+            _items.AddRange(loadedItems);
+        }
     }
 }
